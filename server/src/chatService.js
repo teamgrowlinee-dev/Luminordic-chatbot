@@ -178,27 +178,26 @@ async function buildChatResponse(message) {
     return buildSupportResponse(intent, locale);
   }
 
-  // Product search
-  const searchResult = await searchProducts(cleanMessage, { limit: 6 });
-  if (searchResult.items.length) {
-    const anthropicText = hasAnthropic()
-      ? await buildAnthropicShoppingText(
-          cleanMessage,
-          searchResult.items,
-          locale
-        )
-      : null;
-    return {
-      mode: "shopping",
-      assistantText:
-        anthropicText ||
-        buildShoppingText(cleanMessage, searchResult.items, locale),
-      products: searchResult.items,
-      searchTerms: searchResult.searchTerms,
-    };
-  }
-
   if (intent === "shopping") {
+    const searchResult = await searchProducts(cleanMessage, { limit: 6 });
+    if (searchResult.items.length) {
+      const anthropicText = hasAnthropic()
+        ? await buildAnthropicShoppingText(
+            cleanMessage,
+            searchResult.items,
+            locale
+          )
+        : null;
+      return {
+        mode: "shopping",
+        assistantText:
+          anthropicText ||
+          buildShoppingText(cleanMessage, searchResult.items, locale),
+        products: searchResult.items,
+        searchTerms: searchResult.searchTerms,
+      };
+    }
+
     return {
       mode: "shopping",
       assistantText: buildShoppingText(cleanMessage, [], locale),
